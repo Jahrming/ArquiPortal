@@ -1,0 +1,3202 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArquiPortal | Arquitectura Empresarial y de TI</title>
+  <meta name="description" content="SPA narrativa sobre Arquitectura Empresarial y de TI para TechCorp S.A.S. desarrollada para la UDI.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/logo-udi-generico.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg-void: #050507;
+      --bg-deep: #0b1020;
+      --bg-surface: rgba(14, 20, 37, 0.72);
+      --bg-card: rgba(17, 25, 46, 0.85);
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #eef2f7;
+      --text-secondary: #95a3bf;
+      --accent: #00ffd1;
+      --accent-cold: #4d7cff;
+      --accent-warm: #ff6b35;
+      --shadow: 0 30px 120px rgba(0, 0, 0, 0.38);
+      --font-display: "Bebas Neue", "Arial Narrow", sans-serif;
+      --font-heading: "Manrope", "Segoe UI", sans-serif;
+      --font-body: "DM Sans", "Segoe UI", sans-serif;
+      --container: min(1200px, calc(100vw - 3rem));
+      --radius-lg: 32px;
+      --radius-md: 22px;
+      --radius-sm: 16px;
+      --nav-height: 84px;
+      --section-pad: clamp(4rem, 8vw, 7rem);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      font-family: var(--font-body);
+      color: var(--text-primary);
+      background:
+        radial-gradient(circle at top left, rgba(77, 124, 255, 0.22), transparent 28%),
+        radial-gradient(circle at 85% 8%, rgba(0, 255, 209, 0.14), transparent 22%),
+        radial-gradient(circle at bottom center, rgba(255, 107, 53, 0.12), transparent 24%),
+        linear-gradient(180deg, #050507 0%, #090d17 45%, #050507 100%);
+      overflow-x: hidden;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0.08;
+      background-image:
+        linear-gradient(120deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px),
+        linear-gradient(60deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px);
+      background-size: 140px 140px, 90px 90px;
+      mix-blend-mode: soft-light;
+    }
+
+    body.is-locked {
+      overflow: hidden;
+    }
+
+    body.search-open {
+      overflow: hidden;
+    }
+
+    body.no-cursor,
+    body.no-cursor * {
+      cursor: auto !important;
+    }
+
+    a,
+    button {
+      color: inherit;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+    }
+
+    img,
+    svg,
+    canvas {
+      display: block;
+      max-width: 100%;
+    }
+
+    .site-shell {
+      position: relative;
+      z-index: 2;
+    }
+
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 1500;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(0, 255, 209, 0.18), transparent 35%),
+        linear-gradient(180deg, #030406 0%, #0a1020 100%);
+      transition: opacity 0.6s ease, visibility 0.6s ease, clip-path 1s cubic-bezier(0.22, 1, 0.36, 1);
+      clip-path: inset(0 0 0 0);
+    }
+
+    .loader.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      clip-path: inset(0 0 100% 0);
+    }
+
+    .loader-panel {
+      width: min(580px, calc(100vw - 3rem));
+      display: grid;
+      gap: 1.5rem;
+      text-align: center;
+    }
+
+    .loader-logo {
+      width: min(168px, 35vw);
+      margin: 0 auto;
+      filter: drop-shadow(0 18px 50px rgba(0, 255, 209, 0.24));
+    }
+
+    .loader-logo path,
+    .loader-logo rect {
+      stroke: rgba(255, 255, 255, 0.15);
+      stroke-width: 1;
+      stroke-dasharray: 600;
+      stroke-dashoffset: 600;
+      animation: draw 2.4s ease forwards;
+    }
+
+    .loader-kicker {
+      margin: 0;
+      font-size: 0.9rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .loader-count {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(4rem, 14vw, 8rem);
+      letter-spacing: 0.08em;
+      line-height: 0.9;
+    }
+
+    .loader-bar {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .loader-bar > span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-cold) 60%, var(--accent-warm) 100%);
+    }
+
+    .navbar {
+      position: fixed;
+      top: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1100;
+      width: min(calc(100vw - 2rem), 1280px);
+      padding: 0.9rem 1.2rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(5, 8, 16, 0.45);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .navbar.is-scrolled {
+      background: rgba(7, 10, 20, 0.78);
+      border-color: rgba(255, 255, 255, 0.13);
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    .navbar-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      padding: 0.3rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      flex: 0 0 auto;
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .brand-copy strong,
+    .brand-copy span {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-copy strong {
+      font-family: var(--font-heading);
+      font-size: 0.96rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand-copy span {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav-links a,
+    .nav-links button,
+    .hero-actions a,
+    .button-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.75rem 1.15rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-primary);
+      transition: transform 0.24s ease, border-color 0.24s ease, background 0.24s ease;
+      will-change: transform;
+    }
+
+    .nav-links a:hover,
+    .nav-links button:hover,
+    .hero-actions a:hover,
+    .button-link:hover,
+    .sidebar-button:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 255, 209, 0.42);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-links .primary,
+    .hero-actions .primary,
+    .button-link.primary {
+      background: linear-gradient(90deg, rgba(0, 255, 209, 0.15) 0%, rgba(77, 124, 255, 0.18) 100%);
+      border-color: rgba(0, 255, 209, 0.35);
+    }
+
+    .progress-line {
+      position: absolute;
+      left: 1rem;
+      right: 1rem;
+      bottom: 0.45rem;
+      height: 2px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .progress-line span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--accent), var(--accent-cold), var(--accent-warm));
+    }
+
+    .sidebar-nav {
+      position: fixed;
+      right: 1.35rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1050;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 1rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(7, 10, 20, 0.5);
+      backdrop-filter: blur(12px);
+    }
+
+    .sidebar-pill {
+      position: absolute;
+      left: 0.45rem;
+      width: calc(100% - 0.9rem);
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 255, 209, 0.35);
+      background: linear-gradient(90deg, rgba(0, 255, 209, 0.12), rgba(77, 124, 255, 0.16));
+      transition: transform 0.28s ease;
+      pointer-events: none;
+    }
+
+    .sidebar-button {
+      position: relative;
+      z-index: 1;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .sidebar-button span {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 2px solid currentColor;
+      display: block;
+    }
+
+    .sidebar-button.is-active {
+      color: var(--text-primary);
+    }
+
+    .sidebar-button::after {
+      content: attr(data-label);
+      position: absolute;
+      right: calc(100% + 1rem);
+      white-space: nowrap;
+      padding: 0.45rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(7, 10, 20, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      opacity: 0;
+      transform: translateX(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .sidebar-button:hover::after,
+    .sidebar-button:focus-visible::after {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .cursor {
+      position: fixed;
+      inset: 0;
+      z-index: 1600;
+      pointer-events: none;
+      mix-blend-mode: difference;
+    }
+
+    .cursor-dot,
+    .cursor-ring {
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .cursor-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+    }
+
+    .cursor-ring {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      transition: width 0.18s ease, height 0.18s ease, border-color 0.18s ease;
+    }
+
+    .cursor-label {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate(20px, 18px);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(7, 10, 20, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .cursor.is-hover .cursor-ring {
+      width: 64px;
+      height: 64px;
+      border-color: rgba(0, 255, 209, 0.85);
+    }
+
+    .cursor.is-explore .cursor-label,
+    .cursor.is-diagram .cursor-label {
+      opacity: 1;
+    }
+
+    .cursor.is-diagram .cursor-ring {
+      width: 72px;
+      height: 72px;
+      border-color: rgba(255, 107, 53, 0.92);
+    }
+
+    main {
+      position: relative;
+    }
+
+    .panel {
+      position: relative;
+      padding: calc(var(--nav-height) + 3rem) 0 var(--section-pad);
+    }
+
+    .panel-inner {
+      width: var(--container);
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-size: 0.82rem;
+    }
+
+    .section-label::before {
+      content: "";
+      width: 2.4rem;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 2rem;
+      align-items: end;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(2.2rem, 5vw, 4.6rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 1.02rem;
+      line-height: 1.75;
+    }
+
+    .hero-panel {
+      min-height: 100vh;
+      display: grid;
+      align-items: center;
+    }
+
+    .hero-stage {
+      width: var(--container);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: center;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin: 0 0 1rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-size: 0.85rem;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 38px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    .hero-title {
+      margin: 0 0 1.25rem;
+      font-family: var(--font-display);
+      font-size: clamp(4rem, 12vw, 8rem);
+      line-height: 0.86;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .hero-title .word {
+      display: inline-block;
+      overflow: hidden;
+      margin-right: 0.22em;
+    }
+
+    .hero-title .word-inner {
+      display: inline-block;
+      transform: translateY(110%);
+      opacity: 0;
+      filter: blur(10px);
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease, filter 0.6s ease;
+    }
+
+    body.is-loaded .hero-title .word-inner {
+      transform: translateY(0);
+      opacity: 1;
+      filter: blur(0);
+    }
+
+    .hero-lead {
+      margin: 0;
+      max-width: 58ch;
+      font-size: clamp(1.05rem, 1.6vw, 1.24rem);
+      line-height: 1.9;
+      color: #d7e2f1;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin: 2rem 0 2.25rem;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .hero-stat {
+      padding: 1.2rem;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015));
+      box-shadow: var(--shadow);
+    }
+
+    .hero-stat strong {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-family: var(--font-display);
+      font-size: 2.8rem;
+      line-height: 0.9;
+      letter-spacing: 0.06em;
+    }
+
+    .hero-stat span {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .hero-frame {
+      position: relative;
+      min-height: 560px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 255, 209, 0.18), transparent 32%),
+        radial-gradient(circle at 80% 30%, rgba(77, 124, 255, 0.18), transparent 32%),
+        linear-gradient(180deg, rgba(9, 14, 28, 0.98), rgba(12, 17, 33, 0.92));
+      box-shadow: var(--shadow);
+      isolation: isolate;
+    }
+
+    .hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-surface {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 1.5rem;
+    }
+
+    .surface-chipset,
+    .summary-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(7, 11, 22, 0.55);
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+    }
+
+    .hero-card,
+    .summary-card,
+    .panel-card,
+    .trace-card,
+    .reference-card,
+    .conclusion-card,
+    .layer-card,
+    .gap-card {
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      align-self: end;
+      padding: 1.35rem;
+      max-width: 360px;
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-card h3,
+    .summary-card h3,
+    .panel-card h3,
+    .conclusion-card h3,
+    .reference-card h3,
+    .trace-card h3 {
+      margin: 0 0 0.85rem;
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-card p,
+    .summary-card p,
+    .panel-card p,
+    .conclusion-card p,
+    .reference-card p,
+    .trace-card p {
+      margin: 0;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    .hero-card strong {
+      display: inline-block;
+      margin-bottom: 0.5rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.8rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1.4rem;
+    }
+
+    .summary-card {
+      padding: 1.25rem;
+      min-height: 180px;
+    }
+
+    .summary-card ul {
+      margin: 0.9rem 0 0;
+      padding-left: 1.1rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .summary-card li + li {
+      margin-top: 0.35rem;
+    }
+
+    .archimate-frame {
+      position: relative;
+      min-height: 320vh;
+      margin-top: 2rem;
+    }
+
+    .archimate-sticky {
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+      display: grid;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .archimate-rail {
+      display: flex;
+      gap: 1.5rem;
+      width: max-content;
+      padding: 0 calc((100vw - var(--container)) / 2);
+      will-change: transform;
+    }
+
+    .archimate-slide {
+      width: min(86vw, 980px);
+      min-height: 76vh;
+      padding: 1.6rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(10, 14, 28, 0.82);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.35rem;
+      align-items: stretch;
+    }
+
+    .archimate-slide h3 {
+      margin: 0 0 0.8rem;
+      font-family: var(--font-heading);
+      font-size: 1.75rem;
+      letter-spacing: -0.04em;
+    }
+
+    .archimate-slide p {
+      margin: 0;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    .archimate-stage {
+      position: relative;
+      min-height: 440px;
+      padding: 1rem;
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015)),
+        radial-gradient(circle at center, rgba(77, 124, 255, 0.08), transparent 40%);
+    }
+
+    .archimate-stage svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .diagram-node {
+      cursor: pointer;
+      transition: opacity 0.24s ease;
+      transform-origin: center;
+    }
+
+    .diagram-node rect,
+    .diagram-node circle,
+    .diagram-node path {
+      transition: transform 0.24s ease, filter 0.24s ease, opacity 0.24s ease;
+    }
+
+    .diagram-node text {
+      pointer-events: none;
+      fill: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .diagram-node.is-active rect,
+    .diagram-node.is-active circle,
+    .diagram-node.is-active path {
+      filter: drop-shadow(0 0 22px rgba(0, 255, 209, 0.4));
+      transform: scale(1.03);
+    }
+
+    .diagram-node.is-dimmed {
+      opacity: 0.32;
+    }
+
+    .archimate-info {
+      display: grid;
+      align-content: start;
+      gap: 1rem;
+      padding: 1.2rem;
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02));
+    }
+
+    .archimate-info .type {
+      color: var(--accent);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+    }
+
+    .archimate-info ul {
+      margin: 0;
+      padding-left: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .stack-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .layer-card {
+      position: relative;
+      overflow: hidden;
+      padding: 1.35rem 1.4rem;
+      opacity: 0;
+      transform: translateY(50px) scale(0.98);
+      transition: opacity 0.7s ease, transform 0.7s ease, clip-path 0.7s ease;
+      clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+    }
+
+    .layer-card.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .layer-number {
+      position: absolute;
+      right: 1rem;
+      top: 0.7rem;
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 10vw, 5rem);
+      line-height: 0.9;
+      color: rgba(255, 255, 255, 0.06);
+    }
+
+    .layer-head {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .layer-head h3 {
+      margin: 0 0 0.45rem;
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      letter-spacing: -0.03em;
+    }
+
+    .layer-head p {
+      margin: 0;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .layer-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 1.25rem;
+    }
+
+    .layer-chips .chip {
+      transform: scale(0.85);
+      opacity: 0;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+      transition-delay: calc(var(--chip-index) * 90ms);
+    }
+
+    .layer-card.is-visible .chip {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .flow-band {
+      margin-top: 1.2rem;
+      padding: 1.1rem 1.2rem;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(7, 10, 20, 0.5);
+      overflow: hidden;
+    }
+
+    .flow-band h3 {
+      margin: 0 0 0.75rem;
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+    }
+
+    .flow-track {
+      position: relative;
+      height: 56px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .flow-track::before {
+      content: "";
+      position: absolute;
+      inset: 27px 18px auto;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+    }
+
+    .packet {
+      position: absolute;
+      top: 19px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, var(--accent) 55%, transparent 70%);
+      animation: travel 4s linear infinite;
+    }
+
+    .packet:nth-child(2) {
+      animation-delay: 1.2s;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, var(--accent-cold) 55%, transparent 70%);
+    }
+
+    .packet:nth-child(3) {
+      animation-delay: 2.4s;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, var(--accent-warm) 55%, transparent 70%);
+    }
+
+    .analysis-layout {
+      position: relative;
+      margin-top: 2rem;
+      min-height: 360vh;
+    }
+
+    .analysis-sticky {
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+      display: grid;
+      align-items: center;
+    }
+
+    .analysis-stage {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 1.4rem;
+      align-items: stretch;
+    }
+
+    .analysis-orbit,
+    .analysis-panel {
+      padding: 1.4rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(10, 14, 28, 0.82);
+      box-shadow: var(--shadow);
+    }
+
+    .analysis-orbit {
+      position: relative;
+      min-height: 620px;
+      display: grid;
+      place-items: center;
+    }
+
+    .analysis-orbit svg {
+      width: min(100%, 560px);
+      height: auto;
+    }
+
+    .analysis-path-base {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 2;
+    }
+
+    .analysis-path-active {
+      fill: none;
+      stroke: url(#timeline-gradient);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+    }
+
+    .phase-node {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .phase-node circle {
+      fill: #0d1630;
+      stroke: rgba(255, 255, 255, 0.18);
+      stroke-width: 2;
+      transition: fill 0.25s ease, stroke 0.25s ease, transform 0.25s ease;
+    }
+
+    .phase-node text {
+      font-family: var(--font-heading);
+      font-size: 16px;
+      fill: var(--text-primary);
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+
+    .phase-node.is-active circle {
+      fill: rgba(0, 255, 209, 0.18);
+      stroke: rgba(0, 255, 209, 0.82);
+      transform: scale(1.06);
+      transform-origin: center;
+    }
+
+    .phase-number {
+      position: absolute;
+      right: 1.3rem;
+      top: 1rem;
+      font-family: var(--font-display);
+      font-size: clamp(6rem, 18vw, 9rem);
+      line-height: 0.9;
+      color: rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+    }
+
+    .analysis-panel {
+      display: grid;
+      align-content: start;
+      gap: 1rem;
+    }
+
+    .phase-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .analysis-panel h3 {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 4vw, 3rem);
+      letter-spacing: -0.05em;
+    }
+
+    .analysis-panel p {
+      margin: 0;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    .deliverable-list {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .deliverable-item {
+      padding: 0.95rem 1rem;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(7, 10, 20, 0.45);
+    }
+
+    .deliverable-item strong {
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .analysis-bottom {
+      width: var(--container);
+      margin: -1rem auto 0;
+      display: grid;
+      gap: 1.1rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .trace-card,
+    .reference-card {
+      padding: 1.35rem;
+    }
+
+    .trace-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.94rem;
+    }
+
+    .trace-table th,
+    .trace-table td {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.78rem;
+      text-align: left;
+    }
+
+    .trace-table th {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+      font-family: var(--font-heading);
+      font-size: 0.95rem;
+    }
+
+    .trace-mark.ok {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .trace-mark.risk {
+      color: #ffb167;
+      font-weight: 700;
+    }
+
+    .gap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .gap-card {
+      padding: 1.1rem;
+    }
+
+    .gap-card h4 {
+      margin: 0 0 0.9rem;
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+    }
+
+    .gap-card ul,
+    .reference-card ul {
+      margin: 0;
+      padding-left: 1.1rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    .gap-card li + li,
+    .reference-card li + li {
+      margin-top: 0.45rem;
+    }
+
+    .conclusions-stage {
+      display: grid;
+      gap: 1.2rem;
+    }
+
+    .conclusion-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .conclusion-card {
+      position: relative;
+      padding: 1.3rem;
+      min-height: 220px;
+      overflow: hidden;
+      transform: rotateX(90deg);
+      transform-origin: top center;
+      opacity: 0;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .conclusion-card.is-visible {
+      transform: rotateX(0);
+      opacity: 1;
+    }
+
+    .conclusion-card strong {
+      display: inline-flex;
+      padding: 0.4rem 0.75rem;
+      margin-bottom: 1rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-size: 0.74rem;
+    }
+
+    .conclusion-card::before {
+      content: "";
+      position: absolute;
+      inset: auto -35% -45% auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 255, 209, 0.18), transparent 60%);
+      pointer-events: none;
+    }
+
+    .reference-grid {
+      display: grid;
+      grid-template-columns: 1fr 0.9fr;
+      gap: 1rem;
+    }
+
+    .reference-card {
+      min-height: 100%;
+    }
+
+    .reference-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .search-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1400;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background: rgba(3, 5, 10, 0.76);
+      backdrop-filter: blur(14px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .search-modal.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .search-panel {
+      width: min(860px, 100%);
+      max-height: min(78vh, 760px);
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(8, 12, 24, 0.96);
+      overflow: hidden;
+      box-shadow: 0 36px 120px rgba(0, 0, 0, 0.35);
+      transform: scale(0.96);
+      transition: transform 0.28s ease;
+    }
+
+    .search-modal.is-open .search-panel {
+      transform: scale(1);
+    }
+
+    .search-head {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1rem 0.85rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .search-input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 1.05rem;
+      outline: none;
+    }
+
+    .search-hint {
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+
+    .search-results {
+      max-height: calc(78vh - 72px);
+      overflow: auto;
+      padding: 0.9rem;
+    }
+
+    .search-empty {
+      padding: 2rem 1rem;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .result-card {
+      display: grid;
+      gap: 0.45rem;
+      padding: 1rem;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .result-card + .result-card {
+      margin-top: 0.85rem;
+    }
+
+    .result-card strong {
+      font-family: var(--font-heading);
+      font-size: 1.02rem;
+    }
+
+    .result-card p {
+      margin: 0;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .result-card mark {
+      background: rgba(0, 255, 209, 0.2);
+      color: var(--text-primary);
+      padding: 0 0.15rem;
+      border-radius: 4px;
+    }
+
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+
+    [data-reveal="left"] {
+      transform: translateX(-36px);
+    }
+
+    [data-reveal="scale"] {
+      transform: scale(0.92);
+    }
+
+    [data-reveal].is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @keyframes draw {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @keyframes travel {
+      from {
+        transform: translateX(-20px);
+      }
+      to {
+        transform: translateX(calc(100% + 40px));
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .hero-stage,
+      .section-head,
+      .analysis-stage,
+      .reference-grid,
+      .archimate-slide,
+      .layer-head {
+        grid-template-columns: 1fr;
+      }
+
+      .archimate-slide {
+        min-height: auto;
+      }
+
+      .conclusion-grid,
+      .summary-grid,
+      .gap-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .navbar {
+        top: 0.7rem;
+        width: calc(100vw - 1rem);
+        border-radius: 28px;
+      }
+
+      .navbar-row {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav-links {
+        justify-content: flex-start;
+      }
+
+      .sidebar-nav,
+      .cursor {
+        display: none;
+      }
+
+      .hero-frame {
+        min-height: 460px;
+      }
+
+      .archimate-frame,
+      .analysis-layout {
+        min-height: auto;
+      }
+
+      .archimate-sticky,
+      .analysis-sticky {
+        position: relative;
+        min-height: auto;
+      }
+
+      .archimate-rail {
+        width: auto;
+        padding: 0;
+        transform: none !important;
+        flex-direction: column;
+      }
+
+      .archimate-slide {
+        width: 100%;
+      }
+
+      .analysis-stage {
+        gap: 1rem;
+      }
+    }
+
+    @media (max-width: 680px) {
+      :root {
+        --container: min(100vw - 1.25rem, 100%);
+      }
+
+      .panel {
+        padding-top: calc(var(--nav-height) + 4rem);
+      }
+
+      .hero-title {
+        font-size: clamp(3.2rem, 18vw, 5rem);
+      }
+
+      .hero-stats,
+      .summary-grid,
+      .conclusion-grid,
+      .gap-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .surface-chipset,
+      .hero-actions,
+      .reference-actions,
+      .nav-links {
+        width: 100%;
+      }
+
+      .nav-links a,
+      .nav-links button,
+      .hero-actions a,
+      .reference-actions a {
+        width: 100%;
+      }
+
+      .hero-frame {
+        min-height: 420px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+      }
+    }
+
+    @media print {
+      .loader,
+      .navbar,
+      .sidebar-nav,
+      .cursor,
+      .search-modal {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff;
+        color: #111111;
+      }
+
+      .panel,
+      .panel-inner,
+      .hero-stage {
+        width: 100%;
+        padding: 1rem 0;
+        display: block;
+      }
+
+      .hero-frame,
+      .archimate-frame,
+      .analysis-layout {
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body class="is-locked">
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader-panel">
+      <svg class="loader-logo" viewBox="0 0 240 240" aria-hidden="true">
+        <rect x="8" y="8" width="224" height="224" rx="42" fill="rgba(255,255,255,0.02)"></rect>
+        <path d="M60 46h32v92c0 23 12 35 28 35s28-12 28-35V46h32v96c0 21-6 38-18 51-12 12-28 18-47 18s-35-6-47-18c-12-13-18-30-18-51V46z" fill="url(#loaderGradient)"></path>
+        <path d="M54 191h132" stroke="#f5f7fb" stroke-width="8" stroke-linecap="round" opacity=".9"></path>
+        <path d="M141 74h45c16 0 29 13 29 29s-13 29-29 29h-45" fill="none" stroke="#f5f7fb" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".9"></path>
+        <defs>
+          <linearGradient id="loaderGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00ffd1"></stop>
+            <stop offset="50%" stop-color="#4d7cff"></stop>
+            <stop offset="100%" stop-color="#ff6b35"></stop>
+          </linearGradient>
+        </defs>
+      </svg>
+      <p class="loader-kicker">Universidad de Investigacion y Desarrollo · UDI</p>
+      <p class="loader-count" id="loader-count">00</p>
+      <div class="loader-bar" aria-hidden="true"><span id="loader-bar"></span></div>
+    </div>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring"></div>
+    <div class="cursor-label" id="cursor-label"></div>
+  </div>
+
+  <div class="site-shell">
+    <header class="navbar" id="navbar">
+      <div class="navbar-row">
+        <a class="brand magnetic" href="#inicio" data-cursor="explore" data-cursor-label="inicio" aria-label="Ir a la seccion de inicio">
+          <img class="brand-mark" src="assets/logo-udi-generico.svg" alt="Logo generico UDI">
+          <div class="brand-copy">
+            <strong>ArquiPortal</strong>
+            <span>UDI · Arquitectura Empresarial y de TI</span>
+          </div>
+        </a>
+        <nav class="nav-links" aria-label="Navegacion principal">
+          <a class="magnetic" href="#archimate" data-cursor="hover">ArchiMate</a>
+          <a class="magnetic" href="#mapa-ti" data-cursor="hover">Mapa TI</a>
+          <a class="magnetic" href="#analisis" data-cursor="hover">TOGAF ADM</a>
+          <a class="magnetic" href="#conclusiones" data-cursor="hover">Conclusiones</a>
+          <button class="magnetic" id="open-search" type="button" aria-label="Abrir busqueda con Control K" data-cursor="explore" data-cursor-label="buscar">Ctrl+K</button>
+          <a class="primary magnetic" href="docs/ArquiPortal-Entrega.pdf" target="_blank" rel="noreferrer" data-cursor="explore" data-cursor-label="pdf">PDF</a>
+        </nav>
+      </div>
+      <div class="progress-line" aria-hidden="true"><span id="progress-bar"></span></div>
+    </header>
+
+    <aside class="sidebar-nav" aria-label="Navegacion por secciones">
+      <div class="sidebar-pill" id="sidebar-pill" aria-hidden="true"></div>
+      <button class="sidebar-button is-active" type="button" data-target="#inicio" data-label="Inicio" aria-label="Ir a Inicio"><span></span></button>
+      <button class="sidebar-button" type="button" data-target="#archimate" data-label="ArchiMate" aria-label="Ir a ArchiMate"><span></span></button>
+      <button class="sidebar-button" type="button" data-target="#mapa-ti" data-label="Mapa TI" aria-label="Ir a Mapa TI"><span></span></button>
+      <button class="sidebar-button" type="button" data-target="#analisis" data-label="TOGAF ADM" aria-label="Ir a TOGAF ADM"><span></span></button>
+      <button class="sidebar-button" type="button" data-target="#conclusiones" data-label="Conclusiones" aria-label="Ir a Conclusiones"><span></span></button>
+    </aside>
+
+    <div class="search-modal" id="search-modal" aria-hidden="true">
+      <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+        <div class="search-head">
+          <span class="sr-only" id="search-title">Busqueda de contenido</span>
+          <input class="search-input" id="search-input" type="search" placeholder="Busca capas, fases, sistemas o referencias..." aria-label="Buscar dentro del portal">
+          <span class="search-hint">Esc para cerrar</span>
+        </div>
+        <div class="search-results" id="search-results">
+          <div class="search-empty">Escribe una palabra clave para explorar el contenido de la SPA.</div>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section class="panel hero-panel" id="inicio" data-section-title="Inicio">
+        <div class="hero-stage">
+          <div class="hero-copy">
+            <p class="eyebrow" data-reveal="up">TechCorp S.A.S. · Fintech · Bucaramanga</p>
+            <h1 class="hero-title" id="hero-title">Arquitectura empresarial que se mueve con el scroll</h1>
+            <p class="hero-lead" data-reveal="up">
+              ArquiPortal convierte los entregables del parcial de Arquitectura Empresarial y de TI en una experiencia narrativa: resume la transformacion digital de TechCorp S.A.S., explica el modelo ArchiMate, detalla el mapa de TI y baja a tierra el recorrido de TOGAF ADM con evidencia visual y conclusiones ejecutivas.
+            </p>
+            <div class="hero-actions">
+              <a class="primary magnetic" href="#archimate" data-cursor="explore" data-cursor-label="explorar">Explorar entregables</a>
+              <a class="magnetic" href="docs/ArquiPortal-Entrega.pdf" target="_blank" rel="noreferrer" data-cursor="explore" data-cursor-label="pdf">Abrir PDF</a>
+            </div>
+            <div class="hero-stats" aria-label="Indicadores del caso">
+              <div class="hero-stat">
+                <strong data-count="200">0</strong>
+                <span>empleados soportados por la arquitectura propuesta</span>
+              </div>
+              <div class="hero-stat">
+                <strong data-count="80">0</strong>
+                <span>porcentaje de procesos digitalizados como meta</span>
+              </div>
+              <div class="hero-stat">
+                <strong data-count="18">0</strong>
+                <span>meses para ejecutar el roadmap de transformacion</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-frame" data-reveal="scale">
+            <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+            <div class="hero-surface">
+              <div class="surface-chipset">
+                <span class="chip">TOGAF ADM</span>
+                <span class="chip">ArchiMate 3.1</span>
+                <span class="chip">ISO 42010</span>
+                <span class="chip">Zero Trust</span>
+              </div>
+              <div></div>
+              <div class="hero-card">
+                <strong>Resumen general</strong>
+                <h3>Una SPA que cumple los cinco puntos del rubro</h3>
+                <p>
+                  Inicio, diagrama ArchiMate, mapa TI, analisis TOGAF ADM y conclusiones con referencias. La interfaz esta pensada para abrir localmente sin build step y con un PDF listo para entregar.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-inner">
+          <div class="summary-grid">
+            <article class="summary-card" data-reveal="up">
+              <h3>Principios de arquitectura de la informacion</h3>
+              <ul>
+                <li>Organizacion jerarquica desde la historia general hasta la evidencia tecnica.</li>
+                <li>Navegacion fija con progreso, accesos rapidos laterales y busqueda contextual.</li>
+                <li>Etiquetado semantico con HTML5, aria-label y texto explicito en cada bloque.</li>
+                <li>Busqueda full-content con atajos de teclado y enlaces directos a cada seccion.</li>
+              </ul>
+            </article>
+            <article class="summary-card" data-reveal="up">
+              <h3>Contexto del caso</h3>
+              <p>
+                TechCorp S.A.S. plantea una transformacion digital en 18 meses para integrar CRM Salesforce, ERP SAP S/4HANA, core bancario Temenos y una arquitectura de tecnologia segura sobre AWS, Nginx, PostgreSQL, Redis y respaldos en S3.
+              </p>
+              <div class="summary-tags" style="margin-top: 1rem;">
+                <span class="chip">CRM + ERP + Core</span>
+                <span class="chip">Cloud AWS</span>
+                <span class="chip">Kubernetes</span>
+                <span class="chip">RPA</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="archimate" data-section-title="ArchiMate">
+        <div class="panel-inner">
+          <div class="section-label">Diagrama interactivo</div>
+          <div class="section-head">
+            <div>
+              <h2>ArchiMate como mapa vivo del negocio, las aplicaciones y la tecnologia</h2>
+            </div>
+            <p>
+              La narrativa se distribuye en cuatro slides horizontales. Cada nodo del diagrama despliega su relacion con el caso, manteniendo la idea de un SVG inline interactivo en lugar de una imagen estatica.
+            </p>
+          </div>
+        </div>
+
+        <div class="archimate-frame" id="archimate-frame">
+          <div class="archimate-sticky">
+            <div class="archimate-rail" id="archimate-rail">
+              <article class="archimate-slide">
+                <div class="archimate-stage">
+                  <div class="section-label">Slide 1</div>
+                  <h3>Introduccion del framework</h3>
+                  <p>
+                    ArchiMate modela la arquitectura empresarial de TechCorp S.A.S. en tres capas. El objetivo es alinear actores y procesos de negocio con aplicaciones y componentes tecnologicos visibles y trazables.
+                  </p>
+                  <div class="summary-grid" style="margin-top: 1rem;">
+                    <article class="panel-card" style="padding: 1rem;">
+                      <h3 style="color: #ffcb6b;">Negocio</h3>
+                      <p>Clientes, operaciones, cumplimiento y servicios financieros con foco en experiencia digital.</p>
+                    </article>
+                    <article class="panel-card" style="padding: 1rem;">
+                      <h3 style="color: #7aa2ff;">Aplicacion</h3>
+                      <p>CRM Salesforce, ERP SAP S/4HANA, Temenos, portal web, app movil y API REST.</p>
+                    </article>
+                    <article class="panel-card" style="padding: 1rem;">
+                      <h3 style="color: #7fffe7;">Tecnologia</h3>
+                      <p>Nginx, PostgreSQL, Redis, AWS VPC, Docker, Terraform y respaldos centralizados.</p>
+                    </article>
+                    <article class="panel-card" style="padding: 1rem;">
+                      <h3 style="color: #ff9364;">Resultado</h3>
+                      <p>Visibilidad end-to-end para justificar decisiones, priorizar brechas y gobernar el cambio.</p>
+                    </article>
+                  </div>
+                </div>
+                <aside class="archimate-info">
+                  <span class="type">Contexto</span>
+                  <h3>TechCorp S.A.S.</h3>
+                  <p>
+                    Fintech con 200 empleados que busca digitalizar 80% de sus procesos en 18 meses, eliminando silos entre negocio, aplicaciones y tecnologia mediante una arquitectura empresarial gobernada.
+                  </p>
+                  <ul>
+                    <li>Sector: servicios financieros digitales.</li>
+                    <li>Ciudad: Bucaramanga.</li>
+                    <li>Marco academico: UDI, Trabajo 2.</li>
+                  </ul>
+                </aside>
+              </article>
+
+              <article class="archimate-slide">
+                <div class="archimate-stage">
+                  <svg viewBox="0 0 1000 520" role="img" aria-label="Capa de negocio ArchiMate">
+                    <defs>
+                      <linearGradient id="businessStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#f59e0b"></stop>
+                        <stop offset="100%" stop-color="#ff6b35"></stop>
+                      </linearGradient>
+                    </defs>
+                    <path d="M180 130H480" stroke="url(#businessStroke)" stroke-width="4" stroke-dasharray="10 8"></path>
+                    <path d="M480 130H810" stroke="url(#businessStroke)" stroke-width="4" stroke-dasharray="10 8"></path>
+                    <path d="M280 350H510" stroke="url(#businessStroke)" stroke-width="4" stroke-dasharray="10 8"></path>
+                    <path d="M510 350H790" stroke="url(#businessStroke)" stroke-width="4" stroke-dasharray="10 8"></path>
+
+                    <g class="diagram-node" data-key="gerente-financiero" role="button" tabindex="0" aria-label="Gerente Financiero">
+                      <rect x="70" y="88" rx="26" ry="26" width="230" height="84" fill="rgba(245, 158, 11, 0.15)" stroke="#f59e0b"></rect>
+                      <text x="185" y="134">Gerente Financiero</text>
+                    </g>
+                    <g class="diagram-node" data-key="gestion-creditos" role="button" tabindex="0" aria-label="Gestion de Creditos">
+                      <rect x="360" y="88" rx="26" ry="26" width="240" height="84" fill="rgba(245, 158, 11, 0.15)" stroke="#f59e0b"></rect>
+                      <text x="480" y="134">Gestion de Creditos</text>
+                    </g>
+                    <g class="diagram-node" data-key="aprobacion-prestamos" role="button" tabindex="0" aria-label="Aprobacion de Prestamos">
+                      <rect x="662" y="88" rx="26" ry="26" width="258" height="84" fill="rgba(245, 158, 11, 0.15)" stroke="#f59e0b"></rect>
+                      <text x="791" y="134">Aprobacion de Prestamos</text>
+                    </g>
+                    <g class="diagram-node" data-key="cliente-digital" role="button" tabindex="0" aria-label="Cliente Digital">
+                      <circle cx="185" cy="352" r="56" fill="rgba(245, 158, 11, 0.15)" stroke="#f59e0b"></circle>
+                      <text x="185" y="352">Cliente</text>
+                    </g>
+                    <g class="diagram-node" data-key="atencion-omnicanal" role="button" tabindex="0" aria-label="Atencion Omnicanal">
+                      <rect x="360" y="308" rx="26" ry="26" width="300" height="88" fill="rgba(245, 158, 11, 0.15)" stroke="#f59e0b"></rect>
+                      <text x="510" y="358">Atencion Omnicanal</text>
+                    </g>
+                    <g class="diagram-node" data-key="soporte-247" role="button" tabindex="0" aria-label="Soporte 24 7">
+                      <rect x="684" y="308" rx="26" ry="26" width="210" height="88" fill="rgba(245, 158, 11, 0.15)" stroke="#f59e0b"></rect>
+                      <text x="789" y="358">Soporte 24/7</text>
+                    </g>
+                  </svg>
+                </div>
+                <aside class="archimate-info" id="archimate-info">
+                  <span class="type" id="archimate-type">Capa de negocio</span>
+                  <h3 id="archimate-title">Selecciona un elemento del diagrama</h3>
+                  <p id="archimate-description">
+                    Haz clic o navega con teclado sobre los nodos para ver descripcion, relacion ArchiMate y contexto del caso TechCorp.
+                  </p>
+                  <ul id="archimate-relations">
+                    <li>Usa Tab para recorrer los nodos interactivos.</li>
+                    <li>El estado activo resalta el elemento seleccionado.</li>
+                    <li>La narrativa conecta actores, procesos y servicios.</li>
+                  </ul>
+                </aside>
+              </article>
+
+              <article class="archimate-slide">
+                <div class="archimate-stage">
+                  <svg viewBox="0 0 1000 520" role="img" aria-label="Capa de aplicacion ArchiMate">
+                    <defs>
+                      <linearGradient id="appStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#4d7cff"></stop>
+                        <stop offset="100%" stop-color="#00ffd1"></stop>
+                      </linearGradient>
+                    </defs>
+                    <path d="M170 125H500" stroke="url(#appStroke)" stroke-width="4" stroke-dasharray="10 8"></path>
+                    <path d="M500 125H830" stroke="url(#appStroke)" stroke-width="4" stroke-dasharray="10 8"></path>
+                    <path d="M170 335H500" stroke="url(#appStroke)" stroke-width="4" stroke-dasharray="10 8"></path>
+                    <path d="M500 335H830" stroke="url(#appStroke)" stroke-width="4" stroke-dasharray="10 8"></path>
+
+                    <g class="diagram-node" data-key="crm-salesforce" role="button" tabindex="0" aria-label="CRM Salesforce">
+                      <rect x="58" y="82" rx="26" ry="26" width="230" height="86" fill="rgba(77, 124, 255, 0.16)" stroke="#4d7cff"></rect>
+                      <text x="173" y="132">CRM Salesforce</text>
+                    </g>
+                    <g class="diagram-node" data-key="erp-sap" role="button" tabindex="0" aria-label="ERP SAP S4 HANA">
+                      <rect x="384" y="82" rx="26" ry="26" width="232" height="86" fill="rgba(77, 124, 255, 0.16)" stroke="#4d7cff"></rect>
+                      <text x="500" y="132">ERP SAP S/4HANA</text>
+                    </g>
+                    <g class="diagram-node" data-key="core-temenos" role="button" tabindex="0" aria-label="Core Bancario Temenos">
+                      <rect x="694" y="82" rx="26" ry="26" width="236" height="86" fill="rgba(77, 124, 255, 0.16)" stroke="#4d7cff"></rect>
+                      <text x="812" y="132">Core Temenos</text>
+                    </g>
+                    <g class="diagram-node" data-key="api-pagos" role="button" tabindex="0" aria-label="API REST de Pagos">
+                      <rect x="68" y="292" rx="26" ry="26" width="250" height="86" fill="rgba(77, 124, 255, 0.16)" stroke="#4d7cff"></rect>
+                      <text x="193" y="342">API REST de Pagos</text>
+                    </g>
+                    <g class="diagram-node" data-key="portal-web" role="button" tabindex="0" aria-label="Portal Web">
+                      <rect x="388" y="292" rx="26" ry="26" width="224" height="86" fill="rgba(77, 124, 255, 0.16)" stroke="#4d7cff"></rect>
+                      <text x="500" y="342">Portal Web</text>
+                    </g>
+                    <g class="diagram-node" data-key="app-movil" role="button" tabindex="0" aria-label="App Movil">
+                      <rect x="706" y="292" rx="26" ry="26" width="216" height="86" fill="rgba(77, 124, 255, 0.16)" stroke="#4d7cff"></rect>
+                      <text x="814" y="342">App Movil</text>
+                    </g>
+                  </svg>
+                </div>
+                <aside class="archimate-info">
+                  <span class="type">Capa de aplicacion</span>
+                  <h3>Servicios y componentes</h3>
+                  <p>
+                    Esta capa materializa la operacion digital: CRM, ERP y core bancario se coordinan con el portal web, la app movil y la capa de APIs para asegurar continuidad del negocio y trazabilidad operativa.
+                  </p>
+                  <ul>
+                    <li>El CRM captura relacion comercial y journey del cliente.</li>
+                    <li>El ERP orquesta backoffice, finanzas y soporte corporativo.</li>
+                    <li>Temenos concentra productos, cartera y operaciones bancarias.</li>
+                  </ul>
+                </aside>
+              </article>
+
+              <article class="archimate-slide">
+                <div class="archimate-stage">
+                  <svg viewBox="0 0 1000 520" role="img" aria-label="Capa de tecnologia ArchiMate">
+                    <defs>
+                      <linearGradient id="techStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#00ffd1"></stop>
+                        <stop offset="100%" stop-color="#4d7cff"></stop>
+                      </linearGradient>
+                    </defs>
+                    <path d="M170 130H500" stroke="url(#techStroke)" stroke-width="4" stroke-dasharray="10 8"></path>
+                    <path d="M500 130H830" stroke="url(#techStroke)" stroke-width="4" stroke-dasharray="10 8"></path>
+                    <path d="M170 350H500" stroke="url(#techStroke)" stroke-width="4" stroke-dasharray="10 8"></path>
+                    <path d="M500 350H830" stroke="url(#techStroke)" stroke-width="4" stroke-dasharray="10 8"></path>
+
+                    <g class="diagram-node" data-key="nginx" role="button" tabindex="0" aria-label="Nginx">
+                      <rect x="60" y="88" rx="26" ry="26" width="220" height="86" fill="rgba(0, 255, 209, 0.12)" stroke="#00ffd1"></rect>
+                      <text x="170" y="138">Nginx</text>
+                    </g>
+                    <g class="diagram-node" data-key="postgresql" role="button" tabindex="0" aria-label="PostgreSQL Cluster">
+                      <rect x="384" y="88" rx="26" ry="26" width="236" height="86" fill="rgba(0, 255, 209, 0.12)" stroke="#00ffd1"></rect>
+                      <text x="502" y="138">PostgreSQL Cluster</text>
+                    </g>
+                    <g class="diagram-node" data-key="redis" role="button" tabindex="0" aria-label="Redis Cache">
+                      <rect x="702" y="88" rx="26" ry="26" width="218" height="86" fill="rgba(0, 255, 209, 0.12)" stroke="#00ffd1"></rect>
+                      <text x="811" y="138">Redis Cache</text>
+                    </g>
+                    <g class="diagram-node" data-key="aws-vpc" role="button" tabindex="0" aria-label="AWS VPC">
+                      <rect x="62" y="304" rx="26" ry="26" width="224" height="86" fill="rgba(0, 255, 209, 0.12)" stroke="#00ffd1"></rect>
+                      <text x="174" y="354">AWS VPC</text>
+                    </g>
+                    <g class="diagram-node" data-key="terraform" role="button" tabindex="0" aria-label="Terraform IaC">
+                      <rect x="386" y="304" rx="26" ry="26" width="234" height="86" fill="rgba(0, 255, 209, 0.12)" stroke="#00ffd1"></rect>
+                      <text x="503" y="354">Terraform IaC</text>
+                    </g>
+                    <g class="diagram-node" data-key="backups-s3" role="button" tabindex="0" aria-label="Backups S3">
+                      <rect x="694" y="304" rx="26" ry="26" width="228" height="86" fill="rgba(0, 255, 209, 0.12)" stroke="#00ffd1"></rect>
+                      <text x="808" y="354">Backups S3</text>
+                    </g>
+                  </svg>
+                </div>
+                <aside class="archimate-info">
+                  <span class="type">Capa de tecnologia</span>
+                  <h3>Infraestructura lista para escalar</h3>
+                  <p>
+                    La base tecnologica combina front-door seguro, datos transaccionales, cache y despliegue como codigo. El foco es soportar disponibilidad, observabilidad y recuperacion ante incidentes.
+                  </p>
+                  <ul>
+                    <li>DMZ y VPC para segmentacion de red.</li>
+                    <li>Docker y Terraform para consistencia operativa.</li>
+                    <li>Redis acelera sesiones y consultas frecuentes.</li>
+                  </ul>
+                </aside>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="mapa-ti" data-section-title="Mapa TI">
+        <div class="panel-inner">
+          <div class="section-label">Capas de tecnologia</div>
+          <div class="section-head">
+            <div>
+              <h2>Mapa de Arquitectura de TI por capas funcionales y de seguridad</h2>
+            </div>
+            <p>
+              La propuesta se organiza en presentacion, aplicacion, datos, infraestructura y seguridad. Cada capa emerge con scroll y resume componentes, responsabilidades y flujos de informacion entre dominios.
+            </p>
+          </div>
+
+          <div class="stack-grid">
+            <article class="layer-card" data-reveal="up">
+              <div class="layer-number">01</div>
+              <div class="layer-head">
+                <div>
+                  <h3>Presentacion</h3>
+                  <p>Canales de experiencia digital orientados a clientes y personal operativo.</p>
+                </div>
+                <p>
+                  React PWA, portal web y app movil concentran onboarding, consulta de productos, pagos y seguimiento del credito con una interfaz coherente y responsive.
+                </p>
+              </div>
+              <div class="layer-chips">
+                <span class="chip" style="--chip-index:0">React PWA</span>
+                <span class="chip" style="--chip-index:1">Portal Web</span>
+                <span class="chip" style="--chip-index:2">App Movil</span>
+                <span class="chip" style="--chip-index:3">Diseno responsivo</span>
+              </div>
+            </article>
+
+            <article class="layer-card" data-reveal="up">
+              <div class="layer-number">02</div>
+              <div class="layer-head">
+                <div>
+                  <h3>Aplicacion</h3>
+                  <p>Servicios de negocio y middleware que consolidan el flujo operativo.</p>
+                </div>
+                <p>
+                  CRM, ERP SAP y core bancario comparten integraciones via APIs y mensajeria controlada para evitar duplicidad de datos y asegurar consistencia entre procesos.
+                </p>
+              </div>
+              <div class="layer-chips">
+                <span class="chip" style="--chip-index:0">CRM Salesforce</span>
+                <span class="chip" style="--chip-index:1">ERP SAP S/4HANA</span>
+                <span class="chip" style="--chip-index:2">Temenos</span>
+                <span class="chip" style="--chip-index:3">APIs REST</span>
+              </div>
+            </article>
+
+            <article class="layer-card" data-reveal="up">
+              <div class="layer-number">03</div>
+              <div class="layer-head">
+                <div>
+                  <h3>Datos</h3>
+                  <p>Persistencia, cache y respaldo para continuidad operativa y analitica.</p>
+                </div>
+                <p>
+                  PostgreSQL se encarga de datos transaccionales, Redis acelera consultas frecuentes y S3 asegura backups versionados y recuperacion ante fallos.
+                </p>
+              </div>
+              <div class="layer-chips">
+                <span class="chip" style="--chip-index:0">PostgreSQL</span>
+                <span class="chip" style="--chip-index:1">Redis</span>
+                <span class="chip" style="--chip-index:2">Backups S3</span>
+                <span class="chip" style="--chip-index:3">Data quality</span>
+              </div>
+            </article>
+
+            <article class="layer-card" data-reveal="up">
+              <div class="layer-number">04</div>
+              <div class="layer-head">
+                <div>
+                  <h3>Infraestructura</h3>
+                  <p>Capacidad de despliegue, escalamiento y observabilidad en nube.</p>
+                </div>
+                <p>
+                  Nginx, AWS EC2, contenedores y Kubernetes habilitan despliegues predecibles, balanceo seguro y crecimiento controlado conforme a la demanda del negocio.
+                </p>
+              </div>
+              <div class="layer-chips">
+                <span class="chip" style="--chip-index:0">Nginx</span>
+                <span class="chip" style="--chip-index:1">AWS EC2</span>
+                <span class="chip" style="--chip-index:2">Kubernetes</span>
+                <span class="chip" style="--chip-index:3">Terraform</span>
+              </div>
+            </article>
+
+            <article class="layer-card" data-reveal="up">
+              <div class="layer-number">05</div>
+              <div class="layer-head">
+                <div>
+                  <h3>Seguridad</h3>
+                  <p>Gobierno de acceso, defensa perimetral y controles continuos.</p>
+                </div>
+                <p>
+                  El modelo Zero Trust se refuerza con WAF, OAuth2, segregacion por zonas y monitoreo constante para proteger sesiones, APIs y activos criticos del negocio.
+                </p>
+              </div>
+              <div class="layer-chips">
+                <span class="chip" style="--chip-index:0">Zero Trust</span>
+                <span class="chip" style="--chip-index:1">WAF</span>
+                <span class="chip" style="--chip-index:2">OAuth2</span>
+                <span class="chip" style="--chip-index:3">Monitoreo</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="flow-band" data-reveal="up">
+            <h3>Flujo conceptual de datos entre capas</h3>
+            <div class="flow-track" aria-hidden="true">
+              <span class="packet"></span>
+              <span class="packet"></span>
+              <span class="packet"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="analisis" data-section-title="TOGAF ADM">
+        <div class="panel-inner">
+          <div class="section-label">Analisis y trazabilidad</div>
+          <div class="section-head">
+            <div>
+              <h2>TOGAF ADM como eje de transformacion y gobierno</h2>
+            </div>
+            <p>
+              El recorrido mantiene nueve fases sincronizadas con el progreso del scroll. A la derecha se muestra el objetivo, los entregables clave y el estado propuesto para TechCorp S.A.S.
+            </p>
+          </div>
+        </div>
+
+        <div class="analysis-layout" id="analysis-layout">
+          <div class="analysis-sticky">
+            <div class="panel-inner">
+              <div class="analysis-stage">
+                <div class="analysis-orbit">
+                  <div class="phase-number" id="phase-number">1</div>
+                  <svg viewBox="0 0 600 600" role="img" aria-label="Linea de tiempo circular de TOGAF ADM">
+                    <defs>
+                      <linearGradient id="timeline-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#00ffd1"></stop>
+                        <stop offset="60%" stop-color="#4d7cff"></stop>
+                        <stop offset="100%" stop-color="#ff6b35"></stop>
+                      </linearGradient>
+                    </defs>
+                    <path class="analysis-path-base" d="M300 72c110 0 198 88 198 198S410 468 300 468 102 380 102 270c0-90 61-164 143-188"></path>
+                    <path class="analysis-path-active" id="analysis-path" d="M300 72c110 0 198 88 198 198S410 468 300 468 102 380 102 270c0-90 61-164 143-188"></path>
+                    <g class="phase-node is-active" data-phase-index="0" transform="translate(300 72)" role="button" tabindex="0" aria-label="Fase Preliminar">
+                      <circle r="30"></circle><text y="2">0</text>
+                    </g>
+                    <g class="phase-node" data-phase-index="1" transform="translate(430 120)" role="button" tabindex="0" aria-label="Fase Vision">
+                      <circle r="30"></circle><text y="2">A</text>
+                    </g>
+                    <g class="phase-node" data-phase-index="2" transform="translate(496 246)" role="button" tabindex="0" aria-label="Fase Negocio">
+                      <circle r="30"></circle><text y="2">B</text>
+                    </g>
+                    <g class="phase-node" data-phase-index="3" transform="translate(470 384)" role="button" tabindex="0" aria-label="Fase Sistemas de Informacion">
+                      <circle r="30"></circle><text y="2">C</text>
+                    </g>
+                    <g class="phase-node" data-phase-index="4" transform="translate(354 456)" role="button" tabindex="0" aria-label="Fase Tecnologia">
+                      <circle r="30"></circle><text y="2">D</text>
+                    </g>
+                    <g class="phase-node" data-phase-index="5" transform="translate(224 456)" role="button" tabindex="0" aria-label="Fase Oportunidades">
+                      <circle r="30"></circle><text y="2">E</text>
+                    </g>
+                    <g class="phase-node" data-phase-index="6" transform="translate(124 372)" role="button" tabindex="0" aria-label="Fase Migracion">
+                      <circle r="30"></circle><text y="2">F</text>
+                    </g>
+                    <g class="phase-node" data-phase-index="7" transform="translate(108 234)" role="button" tabindex="0" aria-label="Fase Gobernanza">
+                      <circle r="30"></circle><text y="2">G</text>
+                    </g>
+                    <g class="phase-node" data-phase-index="8" transform="translate(184 130)" role="button" tabindex="0" aria-label="Fase Gestion del Cambio">
+                      <circle r="30"></circle><text y="2">H</text>
+                    </g>
+                  </svg>
+                </div>
+
+                <aside class="analysis-panel">
+                  <div class="phase-meta">
+                    <span id="phase-code">Fase 0</span>
+                    <span id="phase-status">Estado: definido</span>
+                  </div>
+                  <h3 id="phase-title">Preliminar</h3>
+                  <p id="phase-description">
+                    Framework inicial con ISO 42010, definicion de sponsors y alcance del programa de arquitectura.
+                  </p>
+                  <div class="deliverable-list" id="phase-deliverables"></div>
+                </aside>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="analysis-bottom">
+          <article class="trace-card" data-reveal="up">
+            <h3>Matriz de trazabilidad</h3>
+            <p>Relacion entre fases ADM, capacidades clave y sistemas involucrados.</p>
+            <table class="trace-table" aria-label="Matriz de trazabilidad">
+              <thead>
+                <tr>
+                  <th>Fase</th>
+                  <th>CRM</th>
+                  <th>ERP</th>
+                  <th>Core</th>
+                  <th>Infraestructura</th>
+                  <th>Seguridad</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Vision</td>
+                  <td class="trace-mark ok">OK</td>
+                  <td class="trace-mark ok">OK</td>
+                  <td class="trace-mark ok">OK</td>
+                  <td class="trace-mark risk">Pendiente</td>
+                  <td class="trace-mark risk">Pendiente</td>
+                </tr>
+                <tr>
+                  <td>Negocio</td>
+                  <td class="trace-mark ok">OK</td>
+                  <td class="trace-mark risk">Parcial</td>
+                  <td class="trace-mark risk">Parcial</td>
+                  <td class="trace-mark risk">Parcial</td>
+                  <td class="trace-mark risk">Parcial</td>
+                </tr>
+                <tr>
+                  <td>Sistemas</td>
+                  <td class="trace-mark ok">OK</td>
+                  <td class="trace-mark ok">OK</td>
+                  <td class="trace-mark ok">OK</td>
+                  <td class="trace-mark risk">Parcial</td>
+                  <td class="trace-mark risk">Parcial</td>
+                </tr>
+                <tr>
+                  <td>Tecnologia</td>
+                  <td class="trace-mark risk">Parcial</td>
+                  <td class="trace-mark risk">Parcial</td>
+                  <td class="trace-mark risk">Parcial</td>
+                  <td class="trace-mark ok">OK</td>
+                  <td class="trace-mark ok">OK</td>
+                </tr>
+                <tr>
+                  <td>Migracion</td>
+                  <td class="trace-mark ok">OK</td>
+                  <td class="trace-mark ok">OK</td>
+                  <td class="trace-mark ok">OK</td>
+                  <td class="trace-mark ok">OK</td>
+                  <td class="trace-mark ok">OK</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="trace-card" data-reveal="up">
+            <h3>Gap analysis</h3>
+            <p>Comparacion entre estado actual, objetivo y brecha prioritaria del programa.</p>
+            <div class="gap-grid">
+              <div class="gap-card">
+                <h4>Actual</h4>
+                <ul>
+                  <li>Procesos de credito fragmentados entre equipos y sistemas.</li>
+                  <li>Backoffice con duplicidad de datos y reportes tardios.</li>
+                  <li>Escasa automatizacion y monitoreo limitado.</li>
+                </ul>
+              </div>
+              <div class="gap-card">
+                <h4>Objetivo</h4>
+                <ul>
+                  <li>Integracion CRM + ERP + Core con APIs trazables.</li>
+                  <li>80% de procesos digitalizados en 18 meses.</li>
+                  <li>Zero Trust, SLAs 99.9% y observabilidad continua.</li>
+                </ul>
+              </div>
+              <div class="gap-card">
+                <h4>Brecha</h4>
+                <ul>
+                  <li>Falta middleware formal y gobierno de datos transversal.</li>
+                  <li>Controles de acceso y despliegue poco estandarizados.</li>
+                  <li>Necesidad de RPA y microservicios en procesos repetitivos.</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" id="conclusiones" data-section-title="Conclusiones">
+        <div class="panel-inner">
+          <div class="section-label">Cierre academico</div>
+          <div class="section-head">
+            <div>
+              <h2>Conclusiones ejecutivas y referencias de soporte</h2>
+            </div>
+            <p>
+              El cierre resume el valor del enfoque de arquitectura propuesto y deja lista la evidencia bibliografica para la entrega del trabajo.
+            </p>
+          </div>
+
+          <div class="conclusions-stage">
+            <div class="conclusion-grid">
+              <article class="conclusion-card">
+                <strong>01</strong>
+                <h3>ArchiMate da visibilidad end-to-end</h3>
+                <p>El diagrama hace visible la relacion entre actores, procesos, aplicaciones y tecnologia para soportar decisiones de negocio y de TI.</p>
+              </article>
+              <article class="conclusion-card">
+                <strong>02</strong>
+                <h3>TOGAF ADM ordena la transformacion</h3>
+                <p>La hoja de ruta por fases permite pasar de una vision academica a un programa de ejecucion concreto y gobernable.</p>
+              </article>
+              <article class="conclusion-card">
+                <strong>03</strong>
+                <h3>La integracion reduce silos</h3>
+                <p>CRM, ERP y core bancario conectados por servicios compartidos reducen reprocesos y mejoran la calidad del dato.</p>
+              </article>
+              <article class="conclusion-card">
+                <strong>04</strong>
+                <h3>Zero Trust + Kubernetes elevan resiliencia</h3>
+                <p>La propuesta fortalece seguridad, escalabilidad y operacion continua con controles coherentes desde red hasta aplicaciones.</p>
+              </article>
+              <article class="conclusion-card">
+                <strong>05</strong>
+                <h3>RPA libera tiempo operativo</h3>
+                <p>La automatizacion propuesta permite descomprimir tareas repetitivas y enfocar a los equipos en analisis y servicio.</p>
+              </article>
+              <article class="conclusion-card">
+                <strong>06</strong>
+                <h3>La arquitectura proyecta ROI positivo</h3>
+                <p>La combinacion de integracion, gobierno y mejoras operativas apunta a retorno positivo en 24 meses con menor riesgo estructural.</p>
+              </article>
+            </div>
+
+            <div class="reference-grid">
+              <article class="reference-card" data-reveal="up">
+                <h3>Referencias</h3>
+                <ul>
+                  <li>The Open Group. (2018). TOGAF Standard, Version 9.2.</li>
+                  <li>The Open Group. (2019). ArchiMate 3.1 Specification.</li>
+                  <li>ISO/IEC/IEEE 42010:2011. Architecture Description.</li>
+                  <li>Ross, J., Weill, P., Robertson, D. (2006). Enterprise Architecture as Strategy.</li>
+                  <li>Lankhorst, M. (2017). Enterprise Architecture at Work.</li>
+                </ul>
+              </article>
+              <article class="reference-card" data-reveal="up">
+                <h3>Entregables finales</h3>
+                <p>
+                  El proyecto incluye la SPA completa, un logo generico para UDI, este set de referencias y un PDF listo para abrir o imprimir. El documento tecnico adicional explica la arquitectura del codigo y como ejecutar todo en local.
+                </p>
+                <div class="reference-actions">
+                  <a class="button-link primary magnetic" href="docs/ENTREGA.md" data-cursor="explore" data-cursor-label="md">Ver documentacion</a>
+                  <a class="button-link magnetic" href="docs/ArquiPortal-Entrega.pdf" target="_blank" rel="noreferrer" data-cursor="explore" data-cursor-label="pdf">Ver PDF</a>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+
+    const archimateData = {
+      "gerente-financiero": {
+        type: "Actor de negocio",
+        title: "Gerente Financiero",
+        description: "Responsable de aprobar lineamientos, controlar riesgo y asegurar que la transformacion digital soporte objetivos de crecimiento y cumplimiento.",
+        relations: [
+          "Patrocina la Gestion de Creditos y la estrategia de digitalizacion.",
+          "Define prioridades junto con la oficina de arquitectura.",
+          "Evalua impacto financiero del roadmap."
+        ]
+      },
+      "gestion-creditos": {
+        type: "Proceso de negocio",
+        title: "Gestion de Creditos",
+        description: "Proceso nuclear que integra evaluacion, aprobacion, desembolso y seguimiento del credito, impactando experiencia, riesgo y velocidad operativa.",
+        relations: [
+          "Se apoya en CRM, ERP y Core Temenos.",
+          "Conecta con Aprobacion de Prestamos como servicio visible.",
+          "Tiene trazabilidad directa con la fase B del ADM."
+        ]
+      },
+      "aprobacion-prestamos": {
+        type: "Servicio de negocio",
+        title: "Aprobacion de Prestamos",
+        description: "Servicio orientado al cliente para validar condiciones, riesgo y tiempos de respuesta con una experiencia mas consistente.",
+        relations: [
+          "Consume datos del cliente y politicas de riesgo.",
+          "Depende de integraciones de aplicacion y seguridad.",
+          "Busca reducir tiempos de respuesta y reprocesos."
+        ]
+      },
+      "cliente-digital": {
+        type: "Actor de negocio",
+        title: "Cliente Digital",
+        description: "Usuario final que accede por web o movil y espera una experiencia omnicanal, transparente y segura durante todo el ciclo de credito.",
+        relations: [
+          "Interactua con Atencion Omnicanal y Soporte 24/7.",
+          "Es la referencia principal para la capa de presentacion.",
+          "Mide la calidad del servicio digital."
+        ]
+      },
+      "atencion-omnicanal": {
+        type: "Proceso de negocio",
+        title: "Atencion Omnicanal",
+        description: "Coordina interacciones entre portal, app, fuerza comercial y soporte, buscando continuidad sin perder contexto del cliente.",
+        relations: [
+          "Se conecta con Portal Web y App Movil.",
+          "Comparte informacion con CRM Salesforce.",
+          "Es clave para la fase de Vision y Cambio."
+        ]
+      },
+      "soporte-247": {
+        type: "Servicio de negocio",
+        title: "Soporte 24/7",
+        description: "Capacidad de atencion continua para consultas, incidentes y seguimiento de solicitudes, apoyada por monitoreo y canales digitales.",
+        relations: [
+          "Exige observabilidad y SLAs confiables.",
+          "Recibe eventos desde infraestructura y aplicaciones.",
+          "Es un diferenciador de servicio."
+        ]
+      },
+      "crm-salesforce": {
+        type: "Componente de aplicacion",
+        title: "CRM Salesforce",
+        description: "Consolida clientes, pipeline comercial y trazabilidad del journey para alimentar ventas, servicio y analitica.",
+        relations: [
+          "Comparte informacion con ERP y Core Temenos.",
+          "Dispara notificaciones al Portal Web y App Movil.",
+          "Apoya la trazabilidad en fases B y C."
+        ]
+      },
+      "erp-sap": {
+        type: "Componente de aplicacion",
+        title: "ERP SAP S/4HANA",
+        description: "Gestiona operaciones de backoffice, finanzas y soporte corporativo con integracion controlada hacia el core bancario.",
+        relations: [
+          "Recibe datos de clientes y operaciones consolidadas.",
+          "Apoya gobierno financiero y cumplimiento.",
+          "Se alinea con la capa de Datos y Seguridad."
+        ]
+      },
+      "core-temenos": {
+        type: "Componente de aplicacion",
+        title: "Core Bancario Temenos",
+        description: "Centraliza productos, cartera, transacciones y reglas del negocio financiero dentro del ecosistema objetivo.",
+        relations: [
+          "Es el sistema de registro operativo del negocio financiero.",
+          "Intercambia eventos y datos con CRM y ERP.",
+          "Su modernizacion impacta directamente el roadmap."
+        ]
+      },
+      "api-pagos": {
+        type: "Servicio de aplicacion",
+        title: "API REST de Pagos",
+        description: "Expone capacidades transaccionales de pago e integracion para los canales digitales y futuros ecosistemas externos.",
+        relations: [
+          "Conecta frontales con componentes internos.",
+          "Debe operar con OAuth2 y observabilidad.",
+          "Sostiene escalabilidad y reutilizacion."
+        ]
+      },
+      "portal-web": {
+        type: "Servicio de aplicacion",
+        title: "Portal Web",
+        description: "Canal principal de consulta, registro, seguimiento de credito y autoservicio para clientes y asesores.",
+        relations: [
+          "Consume APIs y refleja datos del CRM/Core.",
+          "Comparte patrones con la app movil.",
+          "Es prioridad de la capa de Presentacion."
+        ]
+      },
+      "app-movil": {
+        type: "Servicio de aplicacion",
+        title: "App Movil",
+        description: "Canal orientado a conveniencia, notificaciones y seguimiento en tiempo real del estado del cliente y sus operaciones.",
+        relations: [
+          "Requiere continuidad de sesion y seguridad fuerte.",
+          "Consume APIs REST y eventos de negocio.",
+          "Aumenta adopcion de procesos digitalizados."
+        ]
+      },
+      nginx: {
+        type: "Nodo tecnologico",
+        title: "Nginx",
+        description: "Actua como puerta de entrada segura, terminacion TLS y balanceador para el trafico de portales, APIs y aplicaciones.",
+        relations: [
+          "Coordina acceso hacia servicios internos.",
+          "Se combina con WAF y reglas de seguridad.",
+          "Soporta despliegues escalables."
+        ]
+      },
+      postgresql: {
+        type: "Artefacto de datos",
+        title: "PostgreSQL Cluster",
+        description: "Almacena datos transaccionales y permite alta disponibilidad para operaciones criticas y reporting operacional.",
+        relations: [
+          "Persistencia principal del dominio operativo.",
+          "Se apoya en backup y monitoreo.",
+          "Se integra con ERP y Core."
+        ]
+      },
+      redis: {
+        type: "Artefacto tecnologico",
+        title: "Redis Cache",
+        description: "Optimiza tiempos de respuesta, sesiones y consultas frecuentes, descargando componentes centrales en picos de demanda.",
+        relations: [
+          "Acelera portal, app y APIs.",
+          "Reduce latencia en flujos frecuentes.",
+          "Aporta resiliencia al ecosistema."
+        ]
+      },
+      "aws-vpc": {
+        type: "Red tecnologica",
+        title: "AWS VPC",
+        description: "Segmenta entornos, subredes y zonas de seguridad para ejecutar aplicaciones financieras con aislamiento y control.",
+        relations: [
+          "Define la topologia base de infraestructura.",
+          "Aloja servicios y controles perimetrales.",
+          "Es base para escalamiento y compliance."
+        ]
+      },
+      terraform: {
+        type: "Artefacto tecnologico",
+        title: "Terraform IaC",
+        description: "Codifica la infraestructura para reproducibilidad, versionamiento y despliegues consistentes entre ambientes.",
+        relations: [
+          "Reduce errores manuales en operaciones.",
+          "Apoya gobierno y auditoria.",
+          "Facilita el escalado del roadmap."
+        ]
+      },
+      "backups-s3": {
+        type: "Artefacto tecnologico",
+        title: "Backups S3",
+        description: "Permite recuperar informacion critica, conservar historicos y fortalecer los planes de continuidad del negocio.",
+        relations: [
+          "Complementa PostgreSQL y ERP.",
+          "Es pieza de resiliencia y cumplimiento.",
+          "Se monitorea como control operativo."
+        ]
+      }
+    };
+
+    const phases = [
+      {
+        code: "Fase 0",
+        short: "0",
+        title: "Preliminar",
+        status: "definido",
+        description: "Framework inicial con ISO 42010, sponsors y alcance del programa de arquitectura para TechCorp S.A.S.",
+        deliverables: [
+          ["Objetivo", "Alinear patrocinadores, gobierno y principios de arquitectura."],
+          ["Entregable", "Framework de trabajo, actores y lineamientos de decision."],
+          ["Estado", "Base aprobada para iniciar el ADM."]
+        ]
+      },
+      {
+        code: "Fase A",
+        short: "A",
+        title: "Vision",
+        status: "priorizada",
+        description: "Objetivo corporativo de digitalizar 80% de los procesos clave en 18 meses con una experiencia financiera omnicanal.",
+        deliverables: [
+          ["Objetivo", "Definir la vision compartida y beneficios del cambio."],
+          ["Entregable", "Caso ejecutivo, indicadores y alcance inicial."],
+          ["Estado", "Sponsor alineado y KPI definidos."]
+        ]
+      },
+      {
+        code: "Fase B",
+        short: "B",
+        title: "Negocio",
+        status: "levantado",
+        description: "Mapeo de BPM para creditos, pagos y atencion al cliente con foco en eficiencia y visibilidad operativa.",
+        deliverables: [
+          ["Objetivo", "Modelar capacidades, procesos y brechas del negocio."],
+          ["Entregable", "Mapa de procesos, roles y pain points."],
+          ["Estado", "Brechas de silos y reproceso identificadas."]
+        ]
+      },
+      {
+        code: "Fase C",
+        short: "C",
+        title: "Sistemas de Informacion",
+        status: "en diseno",
+        description: "Definicion de CRM, ERP y Core Bancario integrados via APIs para sostener la operacion sin duplicidad de datos.",
+        deliverables: [
+          ["Objetivo", "Diseñar datos y aplicaciones alineadas al negocio."],
+          ["Entregable", "Mapa de sistemas, integraciones y servicios."],
+          ["Estado", "Arquitectura objetivo de aplicaciones definida."]
+        ]
+      },
+      {
+        code: "Fase D",
+        short: "D",
+        title: "Tecnologia",
+        status: "objetivo claro",
+        description: "Arquitectura de nube sobre AWS, contenedores, Zero Trust, Nginx, PostgreSQL y observabilidad continua.",
+        deliverables: [
+          ["Objetivo", "Aterrizar plataforma, red y despliegue seguros."],
+          ["Entregable", "Blueprint de infraestructura y controles."],
+          ["Estado", "Stack objetivo consolidado."]
+        ]
+      },
+      {
+        code: "Fase E",
+        short: "E",
+        title: "Oportunidades",
+        status: "priorizadas",
+        description: "Priorizacion de RPA, microservicios y analitica crediticia como aceleradores de valor operativo y comercial.",
+        deliverables: [
+          ["Objetivo", "Traducir la arquitectura en iniciativas de valor."],
+          ["Entregable", "Backlog priorizado de oportunidades."],
+          ["Estado", "Quick wins y apuestas estructurales separadas."]
+        ]
+      },
+      {
+        code: "Fase F",
+        short: "F",
+        title: "Migracion",
+        status: "planificada",
+        description: "Ruta en trimestres con piloto Q1, escalado Q2-Q3 y optimizacion Q4 para reducir riesgo de implementacion.",
+        deliverables: [
+          ["Objetivo", "Secuenciar entregas con dependencias claras."],
+          ["Entregable", "Roadmap y oleadas de adopcion."],
+          ["Estado", "Migracion progresiva y medible."]
+        ]
+      },
+      {
+        code: "Fase G",
+        short: "G",
+        title: "Gobernanza",
+        status: "formalizada",
+        description: "Architecture Board, SLAs de 99.9% y reglas de decision para sostener la evolucion del ecosistema digital.",
+        deliverables: [
+          ["Objetivo", "Controlar cumplimiento, riesgo y excepciones."],
+          ["Entregable", "Modelo de gobierno y metrica operativa."],
+          ["Estado", "Controles de decision definidos."]
+        ]
+      },
+      {
+        code: "Fase H",
+        short: "H",
+        title: "Gestion del Cambio",
+        status: "continua",
+        description: "Monitoreo, retrospectivas mensuales y ajustes iterativos para asegurar adopcion y mejora continua del modelo.",
+        deliverables: [
+          ["Objetivo", "Sostener aprendizaje y adopcion del cambio."],
+          ["Entregable", "Ciclo de mejora con monitoreo y feedback."],
+          ["Estado", "Capacidad continua de ajuste."]
+        ]
+      }
+    ];
+
+    const sectionItems = [
+      { id: "inicio", label: "Inicio" },
+      { id: "archimate", label: "ArchiMate" },
+      { id: "mapa-ti", label: "Mapa TI" },
+      { id: "analisis", label: "TOGAF ADM" },
+      { id: "conclusiones", label: "Conclusiones" }
+    ];
+
+    let activePhaseIndex = 0;
+    let searchIndex = [];
+    let heroParticles = [];
+    let heroCanvasContext = null;
+    let heroAnimationFrame = 0;
+    let latestMouseX = window.innerWidth * 0.5;
+    let latestMouseY = window.innerHeight * 0.5;
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function escapeRegExp(value) {
+      return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function splitHeroTitle() {
+      const title = document.getElementById("hero-title");
+      const words = title.textContent.trim().split(/\s+/);
+      title.innerHTML = words.map((word) => `<span class="word"><span class="word-inner">${word}</span></span>`).join(" ");
+    }
+
+    function initLoader() {
+      const count = document.getElementById("loader-count");
+      const bar = document.getElementById("loader-bar");
+      const loader = document.getElementById("loader");
+      const start = performance.now();
+      const duration = prefersReducedMotion ? 250 : 2200;
+
+      function tick(now) {
+        const progress = clamp((now - start) / duration, 0, 1);
+        const value = Math.round(progress * 100);
+        count.textContent = String(value).padStart(2, "0");
+        bar.style.transform = `scaleX(${progress})`;
+
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+          return;
+        }
+
+        window.setTimeout(() => {
+          loader.classList.add("is-hidden");
+          document.body.classList.remove("is-locked");
+          document.body.classList.add("is-loaded");
+        }, prefersReducedMotion ? 50 : 220);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    function initCursor() {
+      const cursor = document.getElementById("cursor");
+      const dot = cursor.querySelector(".cursor-dot");
+      const ring = cursor.querySelector(".cursor-ring");
+      const label = document.getElementById("cursor-label");
+
+      if (isTouchDevice || prefersReducedMotion) {
+        document.body.classList.add("no-cursor");
+        cursor.style.display = "none";
+        return;
+      }
+
+      let ringX = window.innerWidth * 0.5;
+      let ringY = window.innerHeight * 0.5;
+
+      document.addEventListener("mousemove", (event) => {
+        latestMouseX = event.clientX;
+        latestMouseY = event.clientY;
+        dot.style.transform = `translate(${latestMouseX}px, ${latestMouseY}px) translate(-50%, -50%)`;
+      });
+
+      document.querySelectorAll("a, button, .diagram-node").forEach((element) => {
+        element.addEventListener("mouseenter", () => {
+          const mode = element.dataset.cursor || "hover";
+          cursor.classList.add(`is-${mode}`);
+          cursor.classList.add("is-hover");
+          label.textContent = element.dataset.cursorLabel || (mode === "diagram" ? "detalle" : "explorar");
+        });
+        element.addEventListener("mouseleave", () => {
+          cursor.classList.remove("is-hover", "is-explore", "is-diagram");
+          label.textContent = "";
+        });
+      });
+
+      function animateRing() {
+        ringX += (latestMouseX - ringX) * 0.16;
+        ringY += (latestMouseY - ringY) * 0.16;
+        ring.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%, -50%)`;
+        label.style.transform = `translate(${ringX + 20}px, ${ringY + 16}px)`;
+        requestAnimationFrame(animateRing);
+      }
+
+      animateRing();
+    }
+
+    function initMagneticButtons() {
+      if (prefersReducedMotion || isTouchDevice) {
+        return;
+      }
+
+      document.querySelectorAll(".magnetic").forEach((element) => {
+        element.addEventListener("mousemove", (event) => {
+          const rect = element.getBoundingClientRect();
+          const offsetX = event.clientX - rect.left - rect.width / 2;
+          const offsetY = event.clientY - rect.top - rect.height / 2;
+          element.style.transform = `translate(${offsetX * 0.12}px, ${offsetY * 0.12}px)`;
+        });
+
+        element.addEventListener("mouseleave", () => {
+          element.style.transform = "";
+        });
+      });
+    }
+
+    function initNavigation() {
+      const navbar = document.getElementById("navbar");
+      const progressBar = document.getElementById("progress-bar");
+      const sidebarButtons = [...document.querySelectorAll(".sidebar-button")];
+      const sidebarPill = document.getElementById("sidebar-pill");
+      const sectionElements = sectionItems.map((item) => document.getElementById(item.id));
+
+      sidebarButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const target = document.querySelector(button.dataset.target);
+          if (target) {
+            target.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+          }
+        });
+      });
+
+      function updateProgress() {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = maxScroll <= 0 ? 0 : clamp(window.scrollY / maxScroll, 0, 1);
+        progressBar.style.transform = `scaleX(${progress})`;
+        navbar.classList.toggle("is-scrolled", window.scrollY > 40);
+
+        let activeIndex = 0;
+        sectionElements.forEach((section, index) => {
+          const rect = section.getBoundingClientRect();
+          if (rect.top <= window.innerHeight * 0.4 && rect.bottom >= window.innerHeight * 0.25) {
+            activeIndex = index;
+          }
+        });
+
+        sidebarButtons.forEach((button, index) => {
+          button.classList.toggle("is-active", index === activeIndex);
+        });
+
+        const activeButton = sidebarButtons[activeIndex];
+        if (activeButton) {
+          sidebarPill.style.transform = `translateY(${activeButton.offsetTop - 8}px)`;
+        }
+      }
+
+      updateProgress();
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      window.addEventListener("resize", updateProgress);
+    }
+
+    function initReveals() {
+      const revealItems = document.querySelectorAll("[data-reveal]");
+
+      if (prefersReducedMotion) {
+        revealItems.forEach((item) => item.classList.add("is-visible"));
+        return;
+      }
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.18 });
+
+      revealItems.forEach((item) => observer.observe(item));
+    }
+
+    function initCounters() {
+      const items = document.querySelectorAll("[data-count]");
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) {
+            return;
+          }
+
+          const element = entry.target;
+          const target = Number(element.dataset.count);
+          const start = performance.now();
+          const duration = prefersReducedMotion ? 1 : 1200;
+
+          function animate(now) {
+            const progress = clamp((now - start) / duration, 0, 1);
+            const value = Math.round(target * progress);
+            element.textContent = `${value}${target === 80 ? "%" : ""}`;
+            if (progress < 1) {
+              requestAnimationFrame(animate);
+            } else if (target !== 80) {
+              element.textContent = String(target);
+            }
+          }
+
+          requestAnimationFrame(animate);
+          observer.unobserve(element);
+        });
+      }, { threshold: 0.55 });
+
+      items.forEach((item) => observer.observe(item));
+    }
+
+    function initHeroCanvas() {
+      const canvas = document.getElementById("hero-canvas");
+      if (!canvas || prefersReducedMotion || window.innerWidth < 840) {
+        if (canvas) {
+          canvas.style.display = "none";
+        }
+        return;
+      }
+
+      heroCanvasContext = canvas.getContext("2d");
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = Math.floor(rect.width * window.devicePixelRatio);
+        canvas.height = Math.floor(rect.height * window.devicePixelRatio);
+        heroCanvasContext.setTransform(1, 0, 0, 1, 0, 0);
+        heroCanvasContext.scale(window.devicePixelRatio, window.devicePixelRatio);
+        heroParticles = Array.from({ length: 120 }, () => ({
+          x: Math.random() * rect.width,
+          y: Math.random() * rect.height,
+          size: Math.random() * 2.5 + 0.6,
+          speedX: (Math.random() - 0.5) * 0.24,
+          speedY: (Math.random() - 0.5) * 0.24,
+          alpha: Math.random() * 0.6 + 0.2
+        }));
+      }
+
+      function draw() {
+        const rect = canvas.getBoundingClientRect();
+        heroCanvasContext.clearRect(0, 0, rect.width, rect.height);
+        const scrollFactor = clamp(window.scrollY / Math.max(window.innerHeight, 1), 0, 1.4);
+        const mouseInfluenceX = (latestMouseX / Math.max(window.innerWidth, 1) - 0.5) * 28;
+        const mouseInfluenceY = (latestMouseY / Math.max(window.innerHeight, 1) - 0.5) * 28;
+
+        heroParticles.forEach((particle, index) => {
+          particle.x += particle.speedX + mouseInfluenceX * 0.0006;
+          particle.y += particle.speedY + mouseInfluenceY * 0.0006 + scrollFactor * 0.08;
+
+          if (particle.x < -20) particle.x = rect.width + 20;
+          if (particle.x > rect.width + 20) particle.x = -20;
+          if (particle.y < -20) particle.y = rect.height + 20;
+          if (particle.y > rect.height + 20) particle.y = -20;
+
+          heroCanvasContext.beginPath();
+          heroCanvasContext.fillStyle = index % 7 === 0
+            ? `rgba(255, 107, 53, ${particle.alpha})`
+            : index % 3 === 0
+              ? `rgba(77, 124, 255, ${particle.alpha})`
+              : `rgba(0, 255, 209, ${particle.alpha})`;
+          heroCanvasContext.arc(particle.x, particle.y, particle.size + scrollFactor * 0.35, 0, Math.PI * 2);
+          heroCanvasContext.fill();
+        });
+
+        heroAnimationFrame = requestAnimationFrame(draw);
+      }
+
+      resizeCanvas();
+      draw();
+      window.addEventListener("resize", resizeCanvas);
+    }
+
+    function initSearch() {
+      const modal = document.getElementById("search-modal");
+      const openButton = document.getElementById("open-search");
+      const input = document.getElementById("search-input");
+      const results = document.getElementById("search-results");
+
+      const sourceSections = sectionItems.map((item) => {
+        const section = document.getElementById(item.id);
+        return {
+          title: item.label,
+          target: `#${item.id}`,
+          text: section ? section.innerText.replace(/\s+/g, " ").trim() : ""
+        };
+      });
+
+      const archimateEntries = Object.values(archimateData).map((item) => ({
+        title: item.title,
+        target: "#archimate",
+        text: `${item.type}. ${item.description}. ${item.relations.join(" ")}`
+      }));
+
+      const phaseEntries = phases.map((phase) => ({
+        title: `${phase.code} ${phase.title}`,
+        target: "#analisis",
+        text: `${phase.description} ${phase.deliverables.map((pair) => pair.join(" ")).join(" ")}`
+      }));
+
+      searchIndex = [...sourceSections, ...archimateEntries, ...phaseEntries];
+
+      function openSearch() {
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("search-open");
+        input.focus();
+      }
+
+      function closeSearch() {
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("search-open");
+        input.value = "";
+        results.innerHTML = '<div class="search-empty">Escribe una palabra clave para explorar el contenido de la SPA.</div>';
+      }
+
+      function highlight(text, query) {
+        const terms = query.trim().split(/\s+/).filter(Boolean).map(escapeRegExp);
+        if (!terms.length) {
+          return text;
+        }
+
+        const matcher = new RegExp(`(${terms.join("|")})`, "ig");
+        return text.replace(matcher, "<mark>$1</mark>");
+      }
+
+      function renderResults(query) {
+        const normalized = query.trim().toLowerCase();
+        if (!normalized) {
+          results.innerHTML = '<div class="search-empty">Escribe una palabra clave para explorar el contenido de la SPA.</div>';
+          return;
+        }
+
+        const matches = searchIndex
+          .map((item) => {
+            const haystack = item.text.toLowerCase();
+            const score = normalized.split(/\s+/).reduce((acc, term) => acc + (haystack.includes(term) ? 1 : 0), 0);
+            return { ...item, score };
+          })
+          .filter((item) => item.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 8);
+
+        if (!matches.length) {
+          results.innerHTML = '<div class="search-empty">No hay coincidencias. Intenta con "Zero Trust", "CRM", "Temenos" o "Migracion".</div>';
+          return;
+        }
+
+        results.innerHTML = matches.map((item) => {
+          const snippet = item.text.slice(0, 220);
+          return `
+            <a class="result-card" href="${item.target}">
+              <strong>${highlight(item.title, query)}</strong>
+              <p>${highlight(snippet, query)}...</p>
+            </a>
+          `;
+        }).join("");
+
+        results.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", () => {
+            closeSearch();
+          });
+        });
+      }
+
+      openButton.addEventListener("click", openSearch);
+      input.addEventListener("input", (event) => renderResults(event.target.value));
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) {
+          closeSearch();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          if (modal.classList.contains("is-open")) {
+            closeSearch();
+          } else {
+            openSearch();
+          }
+        }
+
+        if (event.key === "Escape" && modal.classList.contains("is-open")) {
+          closeSearch();
+        }
+      });
+    }
+
+    function initArchimate() {
+      const nodes = [...document.querySelectorAll(".diagram-node")];
+      const title = document.getElementById("archimate-title");
+      const type = document.getElementById("archimate-type");
+      const description = document.getElementById("archimate-description");
+      const relations = document.getElementById("archimate-relations");
+      const rail = document.getElementById("archimate-rail");
+      const frame = document.getElementById("archimate-frame");
+
+      function setNodeState(key) {
+        const data = archimateData[key];
+        if (!data || !title || !type || !description || !relations) {
+          return;
+        }
+
+        title.textContent = data.title;
+        type.textContent = data.type;
+        description.textContent = data.description;
+        relations.innerHTML = data.relations.map((item) => `<li>${item}</li>`).join("");
+
+        nodes.forEach((node) => {
+          const isActive = node.dataset.key === key;
+          node.classList.toggle("is-active", isActive);
+          node.classList.toggle("is-dimmed", !isActive);
+          node.dataset.cursor = "diagram";
+          node.dataset.cursorLabel = "detalle";
+        });
+      }
+
+      nodes.forEach((node) => {
+        const activate = () => setNodeState(node.dataset.key);
+        node.addEventListener("click", activate);
+        node.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            activate();
+          }
+        });
+      });
+
+      function updateRail() {
+        if (!frame || !rail || window.innerWidth <= 900) {
+          rail.style.transform = "";
+          return;
+        }
+
+        const rect = frame.getBoundingClientRect();
+        const progress = clamp((-rect.top) / Math.max(frame.offsetHeight - window.innerHeight, 1), 0, 1);
+        const maxTranslate = Math.max(rail.scrollWidth - window.innerWidth, 0);
+        rail.style.transform = `translateX(${-maxTranslate * progress}px)`;
+      }
+
+      updateRail();
+      window.addEventListener("scroll", updateRail, { passive: true });
+      window.addEventListener("resize", updateRail);
+      setNodeState("gestion-creditos");
+    }
+
+    function initLayers() {
+      const layers = document.querySelectorAll(".layer-card");
+
+      if (prefersReducedMotion) {
+        layers.forEach((layer) => layer.classList.add("is-visible"));
+        return;
+      }
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.2 });
+
+      layers.forEach((layer) => observer.observe(layer));
+    }
+
+    function initAnalysis() {
+      const layout = document.getElementById("analysis-layout");
+      const path = document.getElementById("analysis-path");
+      const number = document.getElementById("phase-number");
+      const code = document.getElementById("phase-code");
+      const status = document.getElementById("phase-status");
+      const title = document.getElementById("phase-title");
+      const description = document.getElementById("phase-description");
+      const deliverables = document.getElementById("phase-deliverables");
+      const nodes = [...document.querySelectorAll(".phase-node")];
+
+      const pathLength = path.getTotalLength();
+      path.style.strokeDasharray = String(pathLength);
+      path.style.strokeDashoffset = String(pathLength);
+
+      function renderPhase(index) {
+        const phase = phases[index];
+        if (!phase) {
+          return;
+        }
+
+        activePhaseIndex = index;
+        number.textContent = String(index + 1);
+        code.textContent = phase.code;
+        status.textContent = `Estado: ${phase.status}`;
+        title.textContent = phase.title;
+        description.textContent = phase.description;
+        deliverables.innerHTML = phase.deliverables.map((item) => `
+          <div class="deliverable-item">
+            <strong>${item[0]}</strong>
+            <span>${item[1]}</span>
+          </div>
+        `).join("");
+
+        nodes.forEach((node, nodeIndex) => {
+          node.classList.toggle("is-active", nodeIndex === index);
+        });
+      }
+
+      function syncPhaseWithScroll() {
+        if (!layout) {
+          return;
+        }
+
+        const rect = layout.getBoundingClientRect();
+        const scrollable = Math.max(layout.offsetHeight - window.innerHeight, 1);
+        const progress = clamp((-rect.top) / scrollable, 0, 1);
+        path.style.strokeDashoffset = String(pathLength * (1 - progress));
+        const index = clamp(Math.round(progress * (phases.length - 1)), 0, phases.length - 1);
+        if (index !== activePhaseIndex) {
+          renderPhase(index);
+        }
+      }
+
+      nodes.forEach((node) => {
+        const handler = () => renderPhase(Number(node.dataset.phaseIndex));
+        node.addEventListener("click", handler);
+        node.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            handler();
+          }
+        });
+      });
+
+      renderPhase(0);
+      syncPhaseWithScroll();
+      window.addEventListener("scroll", syncPhaseWithScroll, { passive: true });
+      window.addEventListener("resize", syncPhaseWithScroll);
+    }
+
+    function initConclusionCards() {
+      const cards = document.querySelectorAll(".conclusion-card");
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            cards.forEach((card, index) => {
+              window.setTimeout(() => card.classList.add("is-visible"), prefersReducedMotion ? 0 : index * 90);
+            });
+            observer.disconnect();
+          }
+        });
+      }, { threshold: 0.22 });
+
+      if (cards[0]) {
+        observer.observe(cards[0].parentElement);
+      }
+    }
+
+    function init() {
+      splitHeroTitle();
+      initLoader();
+      initCursor();
+      initMagneticButtons();
+      initNavigation();
+      initReveals();
+      initCounters();
+      initHeroCanvas();
+      initSearch();
+      initArchimate();
+      initLayers();
+      initAnalysis();
+      initConclusionCards();
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+    window.addEventListener("beforeunload", () => {
+      if (heroAnimationFrame) {
+        cancelAnimationFrame(heroAnimationFrame);
+      }
+    });
+  </script>
+</body>
+</html>

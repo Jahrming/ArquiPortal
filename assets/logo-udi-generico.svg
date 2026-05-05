@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+  <title id="title">Logo generico UDI</title>
+  <desc id="desc">Monograma generico para Universidad de Investigacion y Desarrollo</desc>
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00ffd1" />
+      <stop offset="50%" stop-color="#4d7cff" />
+      <stop offset="100%" stop-color="#ff6b35" />
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="42" fill="#08101d" />
+  <path d="M60 46h32v92c0 23 12 35 28 35s28-12 28-35V46h32v96c0 21-6 38-18 51-12 12-28 18-47 18s-35-6-47-18c-12-13-18-30-18-51V46z" fill="url(#g1)" />
+  <path d="M54 191h132" stroke="#f5f7fb" stroke-width="8" stroke-linecap="round" opacity=".9" />
+  <path d="M141 74h45c16 0 29 13 29 29s-13 29-29 29h-45" fill="none" stroke="#f5f7fb" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".9" />
+</svg>
